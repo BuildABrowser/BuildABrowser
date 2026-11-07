@@ -8,6 +8,6 @@ public interface OneLoadedFont extends Closeable {
 
   TextShaper shaper();
 
-  short getUTF32Glyph(int codePoint);
+  boolean supportsCodePoint(int codePoint);
 
 }

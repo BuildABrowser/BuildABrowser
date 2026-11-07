@@ -3,6 +3,7 @@ package net.buildabrowser.babbrowser.renderer.layout;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.buildabrowser.babbrowser.common.util.CommonUtil;
 import net.buildabrowser.babbrowser.cssbase.property.CSSProperty;
 import net.buildabrowser.babbrowser.cssbase.property.CSSValue;
 import net.buildabrowser.babbrowser.cssbase.property.PropertyContainer;
@@ -47,7 +48,8 @@ public final class FontDetermination {
     if (wasChanged) {
       List<FontFamily> fontFamilies = collectFamilies(fontFamily);
       FontOptions options = new FontOptions(fontFamilies, fontSize, fontWeight);
-      font = parentContext.global().fontCache().load(options);
+      font = CommonUtil.rethrow(() ->
+        parentContext.global().fontCache().load(options));
     }
 
     return new FontDeterminationContext(font, fontSize, fontWeight, fontFamily);

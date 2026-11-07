@@ -39,14 +39,11 @@ public class HBOneLoadedFont implements OneLoadedFont {
   }
 
   @Override
-  public short getUTF32Glyph(int codePoint) {
+  public boolean supportsCodePoint(int codePoint) {
     try (MemoryStack stack = MemoryStack.stackPush()) {
       IntBuffer glyph = stack.mallocInt(1);
       boolean hasGlyph = HarfBuzz.hb_font_get_glyph(hbFont, codePoint, 0, glyph);
-      if (hasGlyph) {
-        return (short) glyph.get(0);
-      }
-      return 0;
+      return hasGlyph;
     }
   }
 

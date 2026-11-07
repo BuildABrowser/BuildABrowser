@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import net.buildabrowser.babbrowser.common.datastruct.SlotFamily;
 import net.buildabrowser.babbrowser.common.datastruct.SlotFamilyFamily;
+import net.buildabrowser.babbrowser.common.util.CommonUtil;
 import net.buildabrowser.babbrowser.css.engine.matcher.CSSMatcher;
 import net.buildabrowser.babbrowser.cssbase.cssom.StyleSheetList;
 import net.buildabrowser.babbrowser.cssbase.cssom.extra.InvalidationLevel;
@@ -322,8 +323,8 @@ public class HTMLGraphicalDocumentRendererImp implements GraphicalDocumentRender
   }
 
   private GlobalLayoutContext createGlobalLayoutContext() {
-    this.rootFont = fontCache.load(
-      new FontOptions(List.of(FontFamily.SANS_SERIF), 16, 400));
+    this.rootFont = CommonUtil.rethrow(() -> fontCache.load(
+      new FontOptions(List.of(FontFamily.SANS_SERIF), 16, 400)));
 
     Viewport viewport = new Viewport(0, 0, width, height);
     GlobalLayoutContext globalLayoutContext = new GlobalLayoutContext(

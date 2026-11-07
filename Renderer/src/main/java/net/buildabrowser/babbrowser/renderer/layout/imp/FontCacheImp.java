@@ -1,5 +1,6 @@
 package net.buildabrowser.babbrowser.renderer.layout.imp;
 
+import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -19,8 +20,13 @@ public class FontCacheImp implements FontCache {
     this.fontLoader = fontLoader;
   }
 
-  public LoadedFont load(FontOptions fontOptions) {
-    WeakReference<LoadedFont> fontMaybe = fontCache.computeIfAbsent(fontOptions, _1 -> new WeakReference<>(fontLoader.load(fontOptions)));
+  public LoadedFont load(FontOptions fontOptions) throws IOException {
+    WeakReference<LoadedFont> fontMaybe = fontCache.get(fontOptions);
+    if (fontMaybe == null) {
+      fontMaybe = new WeakReference<>(fontLoader.load(fontOptions));
+      fontCache.put(fontOptions, fontMaybe);
+    }
+
     LoadedFont font = fontMaybe.get();
     if (font != null) return fontMaybe.get();
     font = fontLoader.load(fontOptions);

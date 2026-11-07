@@ -7,5 +7,9 @@ public interface FontResource {
   FontIdentifier fontIdentifier();
 
   ByteBuffer syncBuffer();
+
+  default Object preload() {
+    return null;
+  }
   
 }

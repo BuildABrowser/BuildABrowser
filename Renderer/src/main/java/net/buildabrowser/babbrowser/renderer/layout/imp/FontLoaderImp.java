@@ -1,5 +1,6 @@
 package net.buildabrowser.babbrowser.renderer.layout.imp;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,7 +27,7 @@ public class FontLoaderImp implements FontLoader {
   }
 
   @Override
-  public LoadedFont load(FontOptions options) {
+  public LoadedFont load(FontOptions options) throws IOException {
     List<OneLoadedFont> backingFonts = new ArrayList<>(options.families().size());
     for (FontFamily family: options.families()) {
       FontResource resource = fontResourceLoader.load(family, options);

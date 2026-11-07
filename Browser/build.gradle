@@ -8,6 +8,7 @@ dependencies {
     implementation project(':Painter:Java2D')
     implementation project(':Painter:Skija')
     implementation project(':TextShaping:HarfBuzz')
+    implementation project(':TextShaping:J2DText')
     implementation project(':DebuggerSwing')
     implementation project(':CookiesSQLite')
 

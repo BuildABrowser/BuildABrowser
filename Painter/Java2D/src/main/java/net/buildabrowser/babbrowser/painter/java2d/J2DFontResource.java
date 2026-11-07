@@ -40,7 +40,6 @@ public class J2DFontResource implements FontResource {
       RandomAccessFile file = new RandomAccessFile(new File(filePath), "r");
       FileChannel channel = file.getChannel()
     ) {
-      
       ByteBuffer buffer = ByteBuffer.allocateDirect((int) channel.size());
       channel.read(buffer);
       buffer.flip();
@@ -48,6 +47,11 @@ public class J2DFontResource implements FontResource {
     } catch (Exception e) {
       throw new RuntimeException("Failed to read font file into buffer: " + filePath, e);
     }
+  }
+
+  @Override
+  public Font preload() {
+    return this.font;
   }
 
   private String resolveFontFilePath(java.awt.Font font) {

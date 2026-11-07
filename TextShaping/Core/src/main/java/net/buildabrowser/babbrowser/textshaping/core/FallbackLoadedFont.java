@@ -86,8 +86,8 @@ public class FallbackLoadedFont implements LoadedFont {
 
   private OneLoadedFont glyphFontRaw(int codePoint) {
     for (OneLoadedFont fontEntry: rawFonts) {
-      short glyph = fontEntry.getUTF32Glyph(codePoint);
-      if (glyph != 0) return fontEntry;
+      boolean supportsGlyph = fontEntry.supportsCodePoint(codePoint);
+      if (supportsGlyph) return fontEntry;
     }
 
     OneLoadedFont fallbackFont = findFallbackFont(codePoint);

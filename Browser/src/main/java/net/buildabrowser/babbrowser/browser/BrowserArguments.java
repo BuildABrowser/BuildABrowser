@@ -13,6 +13,9 @@ import net.buildabrowser.babbrowser.cookies.stores.NoOpCookieStore;
 import net.buildabrowser.babbrowser.painter.core.ComponentPainter;
 import net.buildabrowser.babbrowser.painter.java2d.Java2DPainter;
 import net.buildabrowser.babbrowser.painter.skija.SkijaAWTPainter;
+import net.buildabrowser.babbrowser.textshaping.core.TextShaperLoader;
+import net.buildabrowser.babbrowser.textshaping.harfbuzz.HBTextShaperLoader;
+import net.buildabrowser.babbrowser.textshaping.j2dtext.J2DTextShaperLoader;
 import net.buildabrowser.cookies.stores.sqlite.JDBCUtil;
 import net.buildabrowser.cookies.stores.sqlite.SQLiteCookieStore;
 import net.buildabrowser.jflags.ArgumentCommand;
@@ -27,6 +30,7 @@ import net.buildabrowser.jflags.types.URIFlagType;
 
 public record BrowserArguments(
   Supplier<ComponentPainter<Component>> painter,
+  Supplier<TextShaperLoader> textShaperLoader,
   CookieStoreSupplier cookieStore,
   URI profilePath,
   List<URI> launchPaths
@@ -42,6 +46,11 @@ public record BrowserArguments(
     = () -> new SkijaAWTPainter(true, false);
   private static final Supplier<ComponentPainter<Component>> PAINTER_JAVA2D
     = () -> new Java2DPainter();
+
+  private static final Supplier<TextShaperLoader> TEXT_SHAPER_HARFBUZZ
+    = () -> new HBTextShaperLoader();
+  private static final Supplier<TextShaperLoader> TEXT_SHAPER_JAVA2D
+    = () -> new J2DTextShaperLoader();
 
   private static final CookieStoreSupplier COOKIE_STORE_SQLITE
     = (uri, suffixList) -> new SQLiteCookieStore(
@@ -73,6 +82,18 @@ public record BrowserArguments(
         .option("java2d", PAINTER_JAVA2D)
         .build())
       .defaultValue(isSupportedOS ? PAINTER_SKIJA : PAINTER_JAVA2D)
+      .build();
+
+    Flag<Supplier<TextShaperLoader>> textShaperFlag = Flag
+      .<Supplier<TextShaperLoader>>builder()
+      .name("text-shaper")
+      .alias("txshp")
+      .helpText("Select which text shaper to use")
+      .flagType(OptionFlagType.<Supplier<TextShaperLoader>>builder()
+        .option("harfbuzz", TEXT_SHAPER_HARFBUZZ)
+        .option("java2d", TEXT_SHAPER_JAVA2D)
+        .build())
+      .defaultValue(isSupportedOS ? TEXT_SHAPER_HARFBUZZ : TEXT_SHAPER_JAVA2D)
       .build();
     
     Flag<CookieStoreSupplier> cookieStoreFlag = Flag.<CookieStoreSupplier>builder()
@@ -115,6 +136,7 @@ public record BrowserArguments(
     ArgumentCommand<Void> defaultComment = ArgumentCommand.<Void>builder()
       .helpHeader("BuildABrowser Browser is an experimental browser with a custom rendering engine.")
       .flag(graphicsBackendFlag)
+      .flag(textShaperFlag)
       .flag(cookieStoreFlag)
       .flag(profileURI)
       .flag(helpFlag)
@@ -138,6 +160,7 @@ public record BrowserArguments(
 
     return new BrowserArguments(
       results.value(graphicsBackendFlag).get(),
+      results.value(textShaperFlag).get(),
       results.value(cookieStoreFlag).get(),
       results.value(profileURI).get(),
       results.value(launchPathsFlag).get()
