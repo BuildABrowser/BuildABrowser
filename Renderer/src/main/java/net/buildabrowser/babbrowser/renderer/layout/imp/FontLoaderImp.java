@@ -6,6 +6,8 @@ import java.util.List;
 
 import net.buildabrowser.babbrowser.painter.core.FontResourceLoader;
 import net.buildabrowser.babbrowser.renderer.layout.FontLoader;
+import net.buildabrowser.babbrowser.textshaping.core.CachedFallbackFontLookup;
+import net.buildabrowser.babbrowser.textshaping.core.FallbackFontLookup;
 import net.buildabrowser.babbrowser.textshaping.core.FontFamily;
 import net.buildabrowser.babbrowser.textshaping.core.FontOptions;
 import net.buildabrowser.babbrowser.textshaping.core.FontResource;
@@ -36,7 +38,13 @@ public class FontLoaderImp implements FontLoader {
       backingFonts.add(font);
     }
     
-    return LoadedFont.withFallbacks(backingFonts);
+    FallbackFontLookup fallbackFontLookup = new CachedFallbackFontLookup(
+      ch -> {
+        FontResource fallbackResource = fontResourceLoader.loadFallback(options, ch);
+        if (fallbackResource == null) return null;
+        return textShaperLoader.getOrLoad(fallbackResource, options);
+      });
+    return LoadedFont.withFallbacks(backingFonts, fallbackFontLookup);
   }
   
 }

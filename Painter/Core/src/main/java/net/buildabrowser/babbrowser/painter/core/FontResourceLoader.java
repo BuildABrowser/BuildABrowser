@@ -8,4 +8,6 @@ public interface FontResourceLoader {
 
   FontResource load(FontFamily family, FontOptions options);
 
+  FontResource loadFallback(FontOptions options, int character);
+
 }

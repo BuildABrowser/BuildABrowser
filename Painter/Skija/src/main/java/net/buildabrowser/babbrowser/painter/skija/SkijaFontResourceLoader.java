@@ -23,10 +23,38 @@ public class SkijaFontResourceLoader implements FontResourceLoader {
   public FontResource load(FontFamily family, FontOptions options) {
     // TODO: Respect the isGeneric flag. We need to distinguish between a generic monospace font, and a literal
     // font named "monospace", per the spec, so figure out how to do so in Skija
-    FontStyle style = new FontStyle(options.weight(), FontWidth.NORMAL, FontSlant.UPRIGHT);
+    FontStyle style = toFontStyle(options);
     Typeface typeface = manager.matchFamilyStyle(family.name(), style);
     if (typeface == null) return null;
 
+    return typefaceToFont(options, typeface);
+  }
+
+  private FontStyle toFontStyle(FontOptions options) {
+    return new FontStyle(options.weight(), FontWidth.NORMAL, FontSlant.UPRIGHT);
+  }
+
+  @Override
+  public FontResource loadFallback(FontOptions options, int codepoint) {
+    String[] prefFamilies = new String[options.families().size()];
+    for (int i = 0; i < prefFamilies.length; i++) {
+      prefFamilies[i] = options.families().get(i).name();
+    }
+
+    FontStyle style = toFontStyle(options);
+    Typeface typeface = FontMgr.getDefault().matchFamiliesStyleCharacter(
+      prefFamilies,
+      style,
+      null, // TODO: Use lang attribute
+      codepoint
+    );
+
+    if (typeface == null) return null;
+
+    return typefaceToFont(options, typeface);
+  }
+
+  private FontResource typefaceToFont(FontOptions options, Typeface typeface) {
     Font font = new Font(typeface, options.size());
     font.setSubpixel(true);
     font.setMetricsLinear(true);

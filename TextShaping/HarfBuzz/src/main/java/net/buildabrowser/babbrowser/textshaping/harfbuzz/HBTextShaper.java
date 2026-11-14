@@ -63,10 +63,6 @@ public class HBTextShaper implements TextShaper {
         runningPositionY += glyphPositions.get(i).y_advance();
       }
 
-
-      for (int i = 0; i < glyphCount; i++) {
-      }
-
       float runSize = runningPositionX / 64f;
       return new ShapedText(
         glyphs, positionsX, positionsY, runSize,

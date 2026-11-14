@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.buildabrowser.babbrowser.common.datastruct.IntrusiveList;
+import net.buildabrowser.babbrowser.common.util.CommonUtil;
 
 public class FallbackLoadedFont implements LoadedFont {
 
@@ -12,10 +13,15 @@ public class FallbackLoadedFont implements LoadedFont {
 
   // TODO: Optimize for fonts outside of the ASCII range
   private final OneLoadedFont[] effectiveFontCache = new OneLoadedFont[256];
+  private final FallbackFontLookup fallbackFontLookup;
 
-  public FallbackLoadedFont(OneLoadedFont[] rawFonts) {
+  public FallbackLoadedFont(
+    OneLoadedFont[] rawFonts,
+    FallbackFontLookup fallbackFontLookup
+  ) {
     this.rawFonts = rawFonts;
     this.metrics = rawFonts[0].metrics();
+    this.fallbackFontLookup = fallbackFontLookup;
   }
 
   @Override
@@ -90,27 +96,11 @@ public class FallbackLoadedFont implements LoadedFont {
       if (supportsGlyph) return fontEntry;
     }
 
-    OneLoadedFont fallbackFont = findFallbackFont(codePoint);
+    OneLoadedFont fallbackFont = CommonUtil.rethrow(
+      () -> fallbackFontLookup.lookupFallback(codePoint));
     if (fallbackFont != null) return fallbackFont;
 
     return rawFonts[0];
-  }
-
-  private OneLoadedFont findFallbackFont(int codePoint) {
-    return null;
-    /*Typeface primaryTypeface = rawFonts.get(0).font().getTypeface();
-    Typeface fallback = FontMgr.getDefault().matchFamilyStyleCharacter(
-      primaryTypeface.getFamilyName(),
-      primaryTypeface.getFontStyle(),
-      null, // TODO: Use lang attribute
-      codePoint
-    );
-
-    if (fallback == null) return null;
-    Font fallbackFont = new Font(fallback, metrics.size());
-    LoadedFont fallbackEntry = new LoadedFont(fallbackFont);
-    rawFonts.add(fallbackEntry);
-    return fallbackEntry;*/
   }
 
 }

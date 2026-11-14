@@ -8,8 +8,13 @@ public interface LoadedFont {
 
   TextRuns shape(String text);
 
-  static LoadedFont withFallbacks(List<OneLoadedFont> backingFonts) {
-    return new FallbackLoadedFont(backingFonts.toArray(new OneLoadedFont[0]));
+  static LoadedFont withFallbacks(
+    List<OneLoadedFont> backingFonts,
+    FallbackFontLookup fallbackFontLookup
+  ) {
+    return new FallbackLoadedFont(
+      backingFonts.toArray(new OneLoadedFont[0]),
+      fallbackFontLookup);
   }
   
 }

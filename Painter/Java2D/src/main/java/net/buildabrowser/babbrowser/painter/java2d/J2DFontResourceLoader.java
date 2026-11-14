@@ -18,8 +18,13 @@ public class J2DFontResourceLoader implements FontResourceLoader {
       Math.round(options.size()));
     if (font.getFamily().equals(Font.DIALOG)) return null;
 
-    // TODO: Also include some default fallbacks, for other languages
     return new J2DFontResource(font, new J2DFontIdentifier(font));
+  }
+
+  @Override
+  public FontResource loadFallback(FontOptions options, int character) {
+    // TODO: Implement fallbacks in Java2D
+    return null;
   }
 
   private String translateFont(FontFamily family) {

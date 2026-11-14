@@ -8,7 +8,7 @@ public record FontFamily(
   public static FontFamily SERIF = new FontFamily("serif", true);
   public static FontFamily SANS_SERIF = new FontFamily("sans-serif", true);
 
-  public static  FontFamily named(String name) {
+  public static FontFamily named(String name) {
     return new FontFamily(name, false);
   }
   
