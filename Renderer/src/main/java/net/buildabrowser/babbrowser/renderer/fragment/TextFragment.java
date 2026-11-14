@@ -88,12 +88,17 @@ public class TextFragment extends LayoutFragment {
 
   @Override
   public String toString() {
-    return "[TextFragment pos=[" + posX(Measurement.BORDER) + ", " + posY(Measurement.BORDER) + "] size=[" + width(Measurement.CONTENT) + "x" + height(Measurement.CONTENT) + "] text=[" + _text() + "]]";
+    return "[TextFragment pos=["
+      + posX(Measurement.BORDER) + ", "
+      + posY(Measurement.BORDER) + "] size=["
+      + width(Measurement.CONTENT) + "x"
+      + height(Measurement.CONTENT) + "] text=["
+      + _text() + "]]";
   }
 
   private static TextRun createFakeTextRun(String text) {
     return new TextRun(0, 0, new ShapedText(
-      null, null, null,
+      null, null,
       0, text, null));
   }
 

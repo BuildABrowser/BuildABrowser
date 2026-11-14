@@ -22,7 +22,11 @@ public class TestLoadedFont implements LoadedFont {
   @Override
   public TextRuns shape(String text) {
     float runSize = testMetrics.stringWidth(text);
-    return new TextRuns(new TextRun(0, 0, new ShapedText(null, null, null, runSize, text, null)), runSize);
+    return new TextRuns(
+      new TextRun(
+        0, 0,
+        new ShapedText(null, null, runSize, text, null)
+      ), runSize);
   }
 
 }

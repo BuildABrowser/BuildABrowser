@@ -95,7 +95,7 @@ public class FlowTextFragmentBuilder {
     float firstBaseline = 0; // TODO: Compute first baseline
     float lastBaseline = fontMetrics.descent(); // TODO: Respect fallback fonts
 
-    // TextFragmentMerger.mergeTextRuns(textRuns);
+    // textRuns = TextFragmentMerger.mergeTextRuns(textRuns);
     TextFragment result = new TextFragment(
       width, height,
       firstBaseline, lastBaseline,

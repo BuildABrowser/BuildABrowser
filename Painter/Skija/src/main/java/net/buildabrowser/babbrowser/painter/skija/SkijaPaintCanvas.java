@@ -9,6 +9,7 @@ import io.github.humbleui.skija.Font;
 import io.github.humbleui.skija.Matrix44;
 import io.github.humbleui.skija.TextBlob;
 import io.github.humbleui.skija.TextLine;
+import io.github.humbleui.skija.impl.Native;
 import io.github.humbleui.types.Rect;
 import net.buildabrowser.babbrowser.painter.core.BakedPaint;
 import net.buildabrowser.babbrowser.painter.core.ClipShapeSpec;
@@ -125,9 +126,12 @@ public class SkijaPaintCanvas implements PaintCanvas {
       } else {
         if (shapedText.glyphs().length == 0) continue;
         // TODO: Use y position array
-        float posY = shapedText.positionsY()[0];
-        TextBlob textBlob = TextBlob.makeFromPosH(
-          shapedText.glyphs(), shapedText.positionsX(), posY, font);
+        long textBlobPtr = TextBlob._nMakeFromPos(
+          shapedText.glyphs(), shapedText.positionsXYIntl(), Native.getPtr(font));
+        if (textBlobPtr == 0) {
+          throw new NullPointerException();
+        }
+        TextBlob textBlob = new TextBlob(textBlobPtr);
         canvas.drawTextBlob(textBlob, textX, textY, rawPaint);
       }
     }

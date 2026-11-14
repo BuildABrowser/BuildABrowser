@@ -1,7 +1,5 @@
 package net.buildabrowser.babbrowser.renderer.content.flow;
 
-import java.util.List;
-
 import net.buildabrowser.babbrowser.textshaping.core.ShapedText;
 import net.buildabrowser.babbrowser.textshaping.core.TextRun;
 
@@ -9,72 +7,95 @@ public class TextFragmentMerger {
   
   private TextFragmentMerger() {}
 
-  public static void mergeTextRuns(List<TextRun> textRuns) {
-    if (textRuns.size() <= 1) return;
+  public static TextRun mergeTextRuns(TextRun textRuns) {
+    if (textRuns == null || textRuns.next() == null) return textRuns;
     
-    int runStart = 0;
-    int runEnd = 0;
     TextRun refRun = null;
-    for (int i = 0; i < textRuns.size(); i++) {
-      TextRun currentRun = textRuns.get(i);
+    TextRun prevRun = null;
+    TextRun nextRun = textRuns;
+    StringBuilder fallbackTextBuilder = nextRun == null ? null : new StringBuilder();
+    while (nextRun != null) {
+      TextRun currentRun = nextRun;
       if (
         refRun != null
         && currentRun.shapedText().fontIdentifier()
           != refRun.shapedText().fontIdentifier()
       ) {
-        if (runStart < runEnd) {
-          mergeTextRuns(textRuns, refRun, runStart, runEnd);
-          i = runStart;
-        }
+        TextRun newRun = mergeTextRuns(refRun, currentRun, fallbackTextBuilder);
+        textRuns = addRun(textRuns, prevRun, newRun);
+        prevRun = newRun;
+
         refRun = null;
       }
       if (refRun == null) {
-        refRun = textRuns.get(i);
-        runStart = i;
-        runEnd = i;
-      } else {
-        runEnd++;
+        refRun = currentRun;
       }
+      nextRun = nextRun.next();
     }
 
     if (refRun != null) {
-      mergeTextRuns(textRuns, refRun, runStart, runEnd);
+      TextRun newRun = mergeTextRuns(refRun, null, fallbackTextBuilder);
+      textRuns = addRun(textRuns, prevRun, newRun);
+      prevRun = newRun;
+    }
+
+    return textRuns;
+  }
+
+  private static TextRun addRun(TextRun textRuns, TextRun prevRun, TextRun newRun) {
+    if (prevRun == null) {
+      return newRun;
+    } else {
+      prevRun.setNext(newRun);
+      return textRuns;
     }
   }
 
-  private static void mergeTextRuns(
-    List<TextRun> textRuns,
-    TextRun refRun, int runStart, int runEnd
+  private static TextRun mergeTextRuns(
+    TextRun startRun, TextRun stopRun,
+    StringBuilder fallbackTextBuilder
   ) {
-    if (runStart >= runEnd) return;
-    float baseOffsetX = refRun.offsetX();
-    float baseOffsetY = refRun.offsetY();
+    if (startRun == stopRun || startRun.next() == stopRun) return startRun;
+    float baseOffsetX = startRun.offsetX();
+    float baseOffsetY = startRun.offsetY();
 
+    // TODO: Handle glyphs null
+    boolean useGlyphs = true;
     int glyphsSize = 0;
-    int posXSize = 0;
-    int posYSize = 0;
+    int posSize = 0;
     float runSize = 0;
     int fallbackTextSize = 0;
-    for (int i = runStart; i <= runEnd; i++) {
-      TextRun currentRun = textRuns.get(i);
-      ShapedText currentShape = currentRun.shapedText();
-      glyphsSize += currentShape.glyphs().length;
-      posXSize += currentShape.positionsX().length;
-      posYSize += currentShape.positionsY().length;
+
+    TextRun nextRun = startRun;
+    while (nextRun != stopRun) {
+      ShapedText currentShape = nextRun.shapedText();
+      nextRun = nextRun.next();
       runSize += currentShape.runSize();
       fallbackTextSize += currentShape.fallbackText().length();
+
+      if (currentShape.glyphs() == null) {
+        useGlyphs = false;
+      } else {
+        glyphsSize += currentShape.glyphs().length;
+        posSize += currentShape.positionsXYIntl().length;
+      }
     }
 
     int glyphsPos = 0;
-    short[] glyphs = new short[glyphsSize];
-    int posXPos = 0;
-    float[] positionX = new float[posXSize];
-    int posYPos = 0;
-    float[] positionY = new float[posYSize];
-    StringBuilder fallbackTextBuilder = new StringBuilder(fallbackTextSize);
-    for (int i = runStart; i <= runEnd; i++) {
-      TextRun currentRun = textRuns.get(i);
+    int posPos = 0;
+    short[] glyphs = useGlyphs ? new short[glyphsSize] : null;
+    float[] positionXYIntl = useGlyphs ? new float[posSize] : null;
+    fallbackTextBuilder.setLength(fallbackTextSize);
+    fallbackTextBuilder.setLength(0);
+    nextRun = startRun;
+    while (nextRun != stopRun) {
+      TextRun currentRun = nextRun;
+      nextRun = nextRun.next();
       ShapedText currentShape = currentRun.shapedText();
+      
+      fallbackTextBuilder.append(currentShape.fallbackText());
+      if (!useGlyphs) continue;
+
       int currentGlyphsLen = currentShape.glyphs().length;
       System.arraycopy(
         currentShape.glyphs(), 0,
@@ -82,27 +103,22 @@ public class TextFragmentMerger {
         currentGlyphsLen);
       glyphsPos += currentGlyphsLen;
 
+      float[] currentPosXY = currentShape.positionsXYIntl();
       float offsetX = currentRun.offsetX() - baseOffsetX;
-      for (float posX: currentShape.positionsX()) {
-        positionX[posXPos++] = posX + offsetX;
-      }
-
       float offsetY = currentRun.offsetY() - baseOffsetY;
-      for (float posY: currentShape.positionsY()) {
-        positionY[posYPos++] = posY + offsetY;
+      for (int pos = 0; pos < currentPosXY.length; pos += 2) {
+        positionXYIntl[posPos++] = currentPosXY[pos] + offsetX;
+        positionXYIntl[posPos++] = currentPosXY[pos + 1] + offsetY;
       }
-
-      fallbackTextBuilder.append(currentShape.fallbackText());
     }
 
     ShapedText newShape = new ShapedText(
-      glyphs, positionX, positionY, runSize,
+      glyphs, positionXYIntl, runSize,
       fallbackTextBuilder.toString(),
-      refRun.shapedText().fontIdentifier());
+      startRun.shapedText().fontIdentifier());
     TextRun newRun = new TextRun(baseOffsetX, baseOffsetY, newShape);
-    textRuns.set(runStart, newRun);
-    // ... Java does not expose removeRange...
-    textRuns.subList(runStart + 1, runEnd + 1).clear();
+    newRun.setNext(nextRun);
+    return newRun;
   }
 
 }

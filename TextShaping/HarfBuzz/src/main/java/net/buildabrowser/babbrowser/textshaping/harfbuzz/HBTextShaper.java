@@ -34,7 +34,7 @@ public class HBTextShaper implements TextShaper {
   public ShapedText shapeText(String text) {
     if (text.isEmpty()) {
       return new ShapedText(
-        new short[0], new float[0], new float[0],
+        new short[0], new float[0],
         0f, text, fontIdentifier);
     }
 
@@ -50,22 +50,21 @@ public class HBTextShaper implements TextShaper {
       int glyphCount = glyphInfos.limit();
 
       short[] glyphs = new short[glyphCount];
-      float[] positionsX = new float[glyphCount];
-      float[] positionsY = new float[glyphCount];
+      float[] positionsXYIntl = new float[glyphCount * 2];
       int runningPositionX = 0;
       int runningPositionY = 0;
       for (int i = 0; i < glyphCount; i++) {
         glyphs[i] = (short) glyphInfos.get(i).codepoint();
 
-        positionsX[i] = (runningPositionX + glyphPositions.get(i).x_offset()) / 64f;
-        positionsY[i] = (runningPositionY + glyphPositions.get(i).y_offset()) / 64f;
+        positionsXYIntl[i * 2] = (runningPositionX + glyphPositions.get(i).x_offset()) / 64f;
+        positionsXYIntl[i * 2 + 1] = (runningPositionY + glyphPositions.get(i).y_offset()) / 64f;
         runningPositionX += glyphPositions.get(i).x_advance();
         runningPositionY += glyphPositions.get(i).y_advance();
       }
 
       float runSize = runningPositionX / 64f;
       return new ShapedText(
-        glyphs, positionsX, positionsY, runSize,
+        glyphs, positionsXYIntl, runSize,
         text, fontIdentifier);
     } finally {
       hb_buffer_destroy(hbBuffer);

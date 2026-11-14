@@ -19,7 +19,7 @@ public record TextRuns(
         pos += shape.runSize();
         offset -= shape.glyphs().length;
       } else {
-        pos += shape.positionsX()[offset];
+        pos += shape.positionsXYIntl()[offset * 2];
         offset = 0;
       }
       if (offset == 0) return pos;
@@ -46,10 +46,10 @@ public record TextRuns(
         pos -= runSize;
         offset += glyphCount;
       } else {
-        float[] positions = shape.positionsX();
+        float[] positions = shape.positionsXYIntl();
         for (int i = 0; i < glyphCount; i++) {
-          float left = positions[i];
-          float right = (i + 1 < glyphCount) ? positions[i + 1] : runSize;
+          float left = positions[i * 2];
+          float right = (i + 1 < glyphCount) ? positions[i * 2 + 2] : runSize;
           float mid = (left + right) / 2;
 
           if (pos < mid) return offset + i;

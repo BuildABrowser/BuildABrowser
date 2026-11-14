@@ -22,7 +22,7 @@ public class J2DTextShaper implements TextShaper {
   @Override
   public ShapedText shapeText(String text) {
     return new ShapedText(
-      null, null, null,
+      null, null,
       fontMetrics.stringWidth(text), text, fontIdentifier);
   }
   

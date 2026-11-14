@@ -158,11 +158,9 @@ public class J2DPaintCanvas implements PaintCanvas {
 
         GlyphVector glyphVector = font.createGlyphVector(renderContext, glyphCodes);
 
-        float[] posX = shapedText.positionsX();
-        float[] posY = shapedText.positionsY();
-
-        for (int i = 0; i < glyphs.length; i++) {
-          glyphVector.setGlyphPosition(i, new Point2D.Float(posX[i], posY[i]));
+        float[] pos = shapedText.positionsXYIntl();
+        for (int i = 0; i < glyphs.length; i += 2) {
+          glyphVector.setGlyphPosition(i, new Point2D.Float(pos[i], pos[i + 1]));
         }
 
         graphics.drawGlyphVector(glyphVector, textX, textY);
