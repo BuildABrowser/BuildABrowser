@@ -20,6 +20,7 @@ import net.buildabrowser.babbrowser.renderer.imp.RenderingEngineImp;
 import net.buildabrowser.babbrowser.renderer.loader.DocumentLoaderRegistry;
 import net.buildabrowser.babbrowser.renderer.uistate.Frame;
 import net.buildabrowser.babbrowser.renderer.uistate.FrameAPIs;
+import net.buildabrowser.babbrowser.textshaping.core.TextShaperLoader;
 
 public interface RenderingEngine {
 
@@ -31,6 +32,8 @@ public interface RenderingEngine {
   ) throws IOException;
 
   Painter painter();
+
+  TextShaperLoader textShaperLoader();
 
   A11YProvider a11yProvider();
 
@@ -44,6 +47,7 @@ public interface RenderingEngine {
     FetchConfig fetchConfig,
     Supplier<ExecutorService> threadGroupSupplier,
     Painter painter,
+    TextShaperLoader textShaperLoader,
     A11YProvider a11yProvider,
     DocumentLoaderRegistry documentLoaderRegistry,
     ResourceResolver resourceResolver,
@@ -53,9 +57,14 @@ public interface RenderingEngine {
   ) {
     return new RenderingEngineImp(
       FetchEngine.create(fetchConfig),
-      threadGroupSupplier, painter, a11yProvider,
-      documentLoaderRegistry, resourceResolver,
-      clipboardProvider, virtualKeyboardFactory,
+      threadGroupSupplier,
+      painter,
+      textShaperLoader,
+      a11yProvider,
+      documentLoaderRegistry,
+      resourceResolver,
+      clipboardProvider,
+      virtualKeyboardFactory,
       uaUIFeatures);
   }
 

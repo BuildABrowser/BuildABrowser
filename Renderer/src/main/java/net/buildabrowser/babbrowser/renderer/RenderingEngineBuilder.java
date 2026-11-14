@@ -18,6 +18,7 @@ import net.buildabrowser.babbrowser.renderer.content.input.VirtualKeyboard;
 import net.buildabrowser.babbrowser.renderer.imp.RenderingEngineBuilderImp;
 import net.buildabrowser.babbrowser.renderer.loader.DocumentLoaderRegistry;
 import net.buildabrowser.babbrowser.renderer.uistate.Frame;
+import net.buildabrowser.babbrowser.textshaping.core.TextShaperLoader;
 
 public interface RenderingEngineBuilder {
 
@@ -77,6 +78,13 @@ public interface RenderingEngineBuilder {
    * @return The builder instance (for chaining)
    */
   RenderingEngineBuilder setPainter(Painter painter);
+
+  /**
+   * Set the text shaper loader, responsible for creating a text shaper that shapes text.
+   * @param painter The text shaper loader
+   * @return The builder instance (for chaining)
+   */
+  RenderingEngineBuilder setTextShaperLoader(TextShaperLoader textShaperLoader);
 
   /**
    * Set the document loader registry, responsible for determining how navigables load a given mime type.

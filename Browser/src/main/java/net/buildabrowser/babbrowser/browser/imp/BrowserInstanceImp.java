@@ -12,6 +12,7 @@ import net.buildabrowser.babbrowser.embedding.swing.SwingEmbedding;
 import net.buildabrowser.babbrowser.painter.core.ComponentPainter;
 import net.buildabrowser.babbrowser.renderer.RenderingEngine;
 import net.buildabrowser.babbrowser.renderer.RenderingEngineBuilder;
+import net.buildabrowser.babbrowser.textshaping.core.TextShaperLoader;
 
 public class BrowserInstanceImp implements BrowserInstance {
 
@@ -21,6 +22,7 @@ public class BrowserInstanceImp implements BrowserInstance {
   public BrowserInstanceImp(
     URI profilePath,
     ComponentPainter<Component> painter,
+    TextShaperLoader textShaperLoader,
     CookieStore cookieStore,
     A11YProvider a11yProvider
   ) {
@@ -30,6 +32,7 @@ public class BrowserInstanceImp implements BrowserInstance {
     SwingEmbedding.configure(builder);
     builder
       .setPainter(painter)
+      .setTextShaperLoader(textShaperLoader)
       .setCookieStore(cookieStore)
       .setA11YProvider(a11yProvider)
       .setTabManager(new TabManagerImp(windowSet))

@@ -58,7 +58,7 @@ subprojects {
 	}
 
 	def desktopModules = [
-		':Browser', ':PainterSkija', ':PainterJava2D', ':DebuggerSwing',
+		':Browser', ':Painter:Skija', ':Painter:Java2D', ':DebuggerSwing',
 		':CookiesSQLite', ':Embedding:StandardCommon', ':Embedding:Swing',
 		':A11YAccessKit']
 

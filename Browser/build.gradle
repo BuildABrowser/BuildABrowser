@@ -43,8 +43,10 @@ if (currentOs.isLinux()) {
 
 dependencies {
     implementation project(':Renderer')
-    implementation project(':PainterJava2D')
-    implementation project(':PainterSkija')
+    implementation project(':Painter:Java2D')
+    implementation project(':Painter:Skija')
+    implementation project(':TextShaping:HarfBuzz')
+    implementation project(':TextShaping:J2DText')
     implementation project(':A11YAccessKit')
     implementation project(':DebuggerSwing')
     implementation project(':CookiesSQLite')
@@ -89,7 +91,8 @@ application {
         '-XX:CICompilerCount=2',
         '-Dawt.useSystemAAFontSettings=lcd',
         '--enable-native-access=ALL-UNNAMED',
-        '--sun-misc-unsafe-memory-access=allow'
+        '--sun-misc-unsafe-memory-access=allow',
+        '--add-opens=java.desktop/sun.font=ALL-UNNAMED'
     ]
 
     if (jvmVersion < 25) {

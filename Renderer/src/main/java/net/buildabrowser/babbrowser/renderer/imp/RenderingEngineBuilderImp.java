@@ -21,6 +21,7 @@ import net.buildabrowser.babbrowser.renderer.clipboard.ClipboardProvider;
 import net.buildabrowser.babbrowser.renderer.content.input.VirtualKeyboard;
 import net.buildabrowser.babbrowser.renderer.loader.DocumentLoaderRegistry;
 import net.buildabrowser.babbrowser.renderer.uistate.Frame;
+import net.buildabrowser.babbrowser.textshaping.core.TextShaperLoader;
 
 public class RenderingEngineBuilderImp implements RenderingEngineBuilder {
 
@@ -31,6 +32,7 @@ public class RenderingEngineBuilderImp implements RenderingEngineBuilder {
   private UAChooser uaChooser;
   private Supplier<ExecutorService> threadGroupSupplier;
   private Painter painter;
+  private TextShaperLoader textShaperLoader;
   private DocumentLoaderRegistry documentLoaderRegistry;
   private ResourceResolver resourceResolver;
   private ClipboardProvider<?> clipboardProvider;
@@ -77,6 +79,12 @@ public class RenderingEngineBuilderImp implements RenderingEngineBuilder {
   @Override
   public RenderingEngineBuilder setPainter(Painter painter) {
     this.painter = painter;
+    return this;
+  }
+
+  @Override
+  public RenderingEngineBuilder setTextShaperLoader(TextShaperLoader textShaperLoader) {
+    this.textShaperLoader = textShaperLoader;
     return this;
   }
 
@@ -138,6 +146,7 @@ public class RenderingEngineBuilderImp implements RenderingEngineBuilder {
       fetchConfig,
       threadGroupSupplier,
       painter,
+      textShaperLoader,
       a11yProvider,
       documentLoaderRegistry,
       resourceResolver,

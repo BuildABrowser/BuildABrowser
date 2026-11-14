@@ -40,6 +40,8 @@ import net.buildabrowser.babbrowser.painter.core.CanvasCallbacks;
 import net.buildabrowser.babbrowser.painter.core.ComponentPainter;
 import net.buildabrowser.babbrowser.painter.core.PaintCanvas;
 import net.buildabrowser.babbrowser.painter.java2d.Java2DPainter;
+import net.buildabrowser.babbrowser.textshaping.core.TextShaperLoader;
+import net.buildabrowser.babbrowser.textshaping.j2dtext.J2DTextShaperLoader;
 
 public class Main {
 
@@ -97,6 +99,8 @@ public class Main {
     new File(profilePath.getSchemeSpecificPart()).mkdirs();
 
     ComponentPainter<Component> painter;
+    TextShaperLoader textShaperLoader;
+    // TODO: Also need to test the textShaperLoader
     if (!testPainter(arguments.painter())) {
       showDialog(
         "Graphics Initialization Failed!",
@@ -105,8 +109,10 @@ public class Main {
       );
       
       painter = new Java2DPainter();
+      textShaperLoader = new J2DTextShaperLoader();
     } else {
       painter = arguments.painter().get();
+      textShaperLoader = arguments.textShaperLoader().get();
     }
 
     CookieStore cookieStore;
@@ -148,7 +154,7 @@ public class Main {
     }
 
     BrowserInstance browserInstance = BrowserInstance.create(
-      profilePath, painter, cookieStore, a11yProvider);
+      profilePath, painter, textShaperLoader, cookieStore, a11yProvider);
   
     WindowSet windowSet = browserInstance.windowSet();
     Window window = windowSet.openWindow(new WindowOptions(false));

@@ -1,0 +1,19 @@
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    api project(':Renderer')
+
+    implementation "io.github.humbleui:skija-shared:${skijaVersion}"
+
+    implementation platform("org.lwjgl:lwjgl-bom:${lwjglVersion}")
+    implementation "org.lwjgl:lwjgl"
+    implementation "org.lwjgl:lwjgl-harfbuzz"
+    implementation "org.lwjgl:lwjgl-opengl"
+    implementation "org.lwjgl:lwjgl-jawt"
+
+    implementation("org.lwjglx:lwjgl3-awt:${lwjgl3_awtVersion}") {
+        exclude group: 'org.lwjgl'
+    }
+}

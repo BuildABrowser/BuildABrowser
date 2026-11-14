@@ -3,12 +3,12 @@ package net.buildabrowser.babbrowser.renderer.paint.painterwrap;
 import java.util.function.Consumer;
 
 import net.buildabrowser.babbrowser.painter.core.ClipShapeSpec;
-import net.buildabrowser.babbrowser.painter.core.FontMetrics;
 import net.buildabrowser.babbrowser.painter.core.LoadedImage;
 import net.buildabrowser.babbrowser.painter.core.Paint;
 import net.buildabrowser.babbrowser.painter.core.PaintBitMap;
 import net.buildabrowser.babbrowser.painter.core.PaintCanvas;
 import net.buildabrowser.babbrowser.painter.core.Transform;
+import net.buildabrowser.babbrowser.textshaping.core.TextRun;
 
 public class PaintCanvasWrapper implements PaintCanvas {
 
@@ -84,8 +84,8 @@ public class PaintCanvasWrapper implements PaintCanvas {
   }
 
   @Override
-  public void drawText(float x, float y, String text) {
-    innerCanvas.drawText(snapX(x), snapY(y), text);
+  public void drawText(float x, float y, TextRun textRun) {
+    innerCanvas.drawText(snapX(x), snapY(y), textRun);
   }
 
   @Override
@@ -101,11 +101,6 @@ public class PaintCanvasWrapper implements PaintCanvas {
   @Override
   public void drawBitMap(float x, float y, PaintBitMap bitMap) {
     innerCanvas.drawBitMap(snapX(x), snapY(y), bitMap);
-  }
-
-  @Override
-  public FontMetrics fontMetrics() {
-    return innerCanvas.fontMetrics();
   }
 
   private float snapX(float x) {

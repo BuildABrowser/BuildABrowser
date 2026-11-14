@@ -6,7 +6,6 @@ import net.buildabrowser.babbrowser.dom.events.Event;
 import net.buildabrowser.babbrowser.dom.events.FocusEvent;
 import net.buildabrowser.babbrowser.html.html.RenderableDocument;
 import net.buildabrowser.babbrowser.html.scripting.GlobalObject;
-import net.buildabrowser.babbrowser.painter.core.FontMetrics;
 import net.buildabrowser.babbrowser.renderer.GraphicalDocumentRenderer;
 import net.buildabrowser.babbrowser.renderer.box.ElementBox;
 import net.buildabrowser.babbrowser.renderer.content.input.VirtualKeyboard;
@@ -20,6 +19,7 @@ import net.buildabrowser.babbrowser.renderer.fragment.BoxFragment;
 import net.buildabrowser.babbrowser.renderer.fragment.LayoutFragment.Measurement;
 import net.buildabrowser.babbrowser.renderer.input.OffThreadWriteTextController;
 import net.buildabrowser.babbrowser.renderer.input.imp.OffThreadWriteTextControllerImp;
+import net.buildabrowser.babbrowser.textshaping.core.FontMetrics;
 
 public class TextInputContentEventHandler implements ContentEventHandler<TextTypeContent> {
   
