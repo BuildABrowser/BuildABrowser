@@ -10,7 +10,8 @@ include(
     ':DOM', ':HTML', ':HTMLParser',':Browser', ':Network',
     ':A11YCore', ':A11YAccessKit',
     ':Stream', ':Fetch', ':Cookies', ':CookiesSQLite',
-    ':Embedding:StandardCommon', ':Embedding:Swing')
+    ':Embedding:StandardCommon', ':Embedding:Swing',
+    ':MultiProcess:Core', ':MultiProcess:MPFory')
 
 def localAk4j = file('../AK4J')
 

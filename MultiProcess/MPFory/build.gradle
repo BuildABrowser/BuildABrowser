@@ -1,0 +1,8 @@
+plugins {
+  id 'java-library'
+}
+
+dependencies {
+  api project(':MultiProcess:Core')
+  implementation "org.apache.fory:fory-core:1.7.8"
+}
