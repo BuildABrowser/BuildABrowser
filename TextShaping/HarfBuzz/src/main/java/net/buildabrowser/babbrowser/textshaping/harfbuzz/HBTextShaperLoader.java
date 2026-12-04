@@ -8,6 +8,7 @@ import static org.lwjgl.util.harfbuzz.HarfBuzz.hb_face_destroy;
 import static org.lwjgl.util.harfbuzz.HarfBuzz.hb_font_create;
 import static org.lwjgl.util.harfbuzz.HarfBuzz.hb_font_set_scale;
 
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 
 import org.lwjgl.system.MemoryUtil;
@@ -34,7 +35,7 @@ public class HBTextShaperLoader implements TextShaperLoader {
     } else {
       tempMemory = MemoryUtil.nmemAlloc(buffer.remaining());
       directBuffer = MemoryUtil.memByteBuffer(tempMemory, buffer.remaining());
-      directBuffer.put(buffer).flip();
+      ((Buffer) directBuffer.put(buffer)).flip();
     }
 
     try {

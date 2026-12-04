@@ -1,8 +1,19 @@
 plugins {
     id 'java-library'
+    id 'maven-publish'
 }
 
 dependencies {
     api project(':Common')
     api project(':TextShaping:Core')
+}
+
+base {
+    archivesName = 'PainterCore'
+}
+
+publishing {
+    publications.named('mavenJava') {
+        artifactId = 'PainterCore'
+    }
 }

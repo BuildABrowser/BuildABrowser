@@ -1,7 +1,18 @@
 plugins {
     id 'java-library'
+    id 'maven-publish'
 }
 
 dependencies {
     implementation project(':Common')
+}
+
+base {
+    archivesName = 'TextShapingCore'
+}
+
+publishing {
+    publications.named('mavenJava') {
+        artifactId = 'TextShapingCore'
+    }
 }

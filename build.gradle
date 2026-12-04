@@ -60,7 +60,7 @@ subprojects {
 	def desktopModules = [
 		':Browser', ':Painter:Skija', ':Painter:Java2D', ':DebuggerSwing',
 		':CookiesSQLite', ':Embedding:StandardCommon', ':Embedding:Swing',
-		':A11YAccessKit']
+		':A11YAccessKit', ':TextShaping:J2DText']
 
 	if (!desktopModules.contains(project.path)) {
 		apply plugin: 'ru.vyarus.animalsniffer'
