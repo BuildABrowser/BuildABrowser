@@ -79,6 +79,11 @@ public class PaintCanvasWrapper implements PaintCanvas {
   }
 
   @Override
+  public void drawLine(float x, float y, float run, float drop) {
+    innerCanvas.drawLine(snapX(x), snapY(y), snapW(x, run), snapH(y, drop));
+  }
+
+  @Override
   public void drawCircle(float x, float y, float r) {
     innerCanvas.drawCircle(snapX(x), snapY(y), snapX(r));
   }

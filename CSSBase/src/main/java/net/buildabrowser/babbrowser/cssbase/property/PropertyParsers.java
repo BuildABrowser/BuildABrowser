@@ -39,6 +39,7 @@ import net.buildabrowser.babbrowser.cssbase.property.floats.FloatParser;
 import net.buildabrowser.babbrowser.cssbase.property.font.FontFamilyParser;
 import net.buildabrowser.babbrowser.cssbase.property.font.FontShorthandParser;
 import net.buildabrowser.babbrowser.cssbase.property.font.FontSizeParser;
+import net.buildabrowser.babbrowser.cssbase.property.font.FontStyleParser;
 import net.buildabrowser.babbrowser.cssbase.property.font.FontWeightParser;
 import net.buildabrowser.babbrowser.cssbase.property.grid.GridAreaParser;
 import net.buildabrowser.babbrowser.cssbase.property.grid.GridAutoFlowParser;
@@ -68,6 +69,7 @@ import net.buildabrowser.babbrowser.cssbase.property.table.CaptionSideParser;
 import net.buildabrowser.babbrowser.cssbase.property.table.TableLayoutParser;
 import net.buildabrowser.babbrowser.cssbase.property.text.LineHeightParser;
 import net.buildabrowser.babbrowser.cssbase.property.text.TextAlignParser;
+import net.buildabrowser.babbrowser.cssbase.property.text.TextDecorationLineParser;
 import net.buildabrowser.babbrowser.cssbase.property.text.TextWrapModeParser;
 import net.buildabrowser.babbrowser.cssbase.property.visibility.VisibilityParser;
 import net.buildabrowser.babbrowser.cssbase.property.whitespace.WhiteSpaceCollapseParser;
@@ -195,6 +197,10 @@ public final class PropertyParsers {
     "white-space", new WhiteSpaceParser(),
     "line-height", new LineHeightParser(),
     "text-align", new TextAlignParser(),
+
+    "text-decoration-line", new TextDecorationLineParser(),
+    "text-decoration", new TextDecorationLineParser(),
+    "font-style", new FontStyleParser(),
 
     "order", new OrderParser(),
 

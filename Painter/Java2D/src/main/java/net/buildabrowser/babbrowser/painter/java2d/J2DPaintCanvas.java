@@ -120,6 +120,13 @@ public class J2DPaintCanvas implements PaintCanvas {
     }
   }
 
+
+
+  @Override
+  public void drawLine(float x, float y, float run, float drop) {
+    graphics.drawLine((int) x, (int) y, (int) (x + run), (int) (y + drop));
+  }
+
   @Override
   public void drawCircle(float x, float y, float r) {
     int diameter = (int) (r * 2);

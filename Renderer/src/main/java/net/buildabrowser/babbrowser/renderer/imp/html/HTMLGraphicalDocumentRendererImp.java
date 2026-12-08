@@ -64,6 +64,7 @@ import net.buildabrowser.babbrowser.renderer.uistate.Frame;
 import net.buildabrowser.babbrowser.renderer.uistate.FrameAPIs;
 import net.buildabrowser.babbrowser.textshaping.core.FontFamily;
 import net.buildabrowser.babbrowser.textshaping.core.FontOptions;
+import net.buildabrowser.babbrowser.textshaping.core.FontOptions.FontStyle;
 import net.buildabrowser.babbrowser.textshaping.core.LoadedFont;
 
 public class HTMLGraphicalDocumentRendererImp implements GraphicalDocumentRenderer, HTMLDocumentRenderer {
@@ -415,7 +416,8 @@ public class HTMLGraphicalDocumentRendererImp implements GraphicalDocumentRender
 
   private GlobalLayoutContext createGlobalLayoutContext() {
     this.rootFont = CommonUtil.rethrow(() -> fontCache.load(
-      new FontOptions(List.of(FontFamily.SANS_SERIF), 16, 400)));
+      new FontOptions(List.of(FontFamily.SANS_SERIF), 16, 400,
+      FontStyle.NORMAL)));
 
     Viewport viewport = new Viewport(0, 0, width, height);
     GlobalLayoutContext globalLayoutContext = new GlobalLayoutContext(

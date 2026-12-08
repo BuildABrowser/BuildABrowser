@@ -7,6 +7,7 @@ import net.buildabrowser.babbrowser.renderer.box.Box;
 import net.buildabrowser.babbrowser.renderer.box.ElementBox;
 import net.buildabrowser.babbrowser.renderer.layout.FontDetermination.FontDeterminationContext;
 import net.buildabrowser.babbrowser.textshaping.core.LoadedFont;
+import net.buildabrowser.babbrowser.textshaping.core.FontOptions.FontStyle;
 
 public final class LayoutContextGenerator {
   
@@ -17,7 +18,8 @@ public final class LayoutContextGenerator {
   ) {
     generateLayoutContexts(
       box, parentContext,
-      new FontDeterminationContext(null, 16, 400, null));
+      new FontDeterminationContext(
+        null, 16, 400, FontStyle.NORMAL, null));
   }
 
   static void generateLayoutContexts(

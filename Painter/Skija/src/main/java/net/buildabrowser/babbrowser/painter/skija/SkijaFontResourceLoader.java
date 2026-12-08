@@ -34,7 +34,17 @@ public class SkijaFontResourceLoader implements FontResourceLoader {
   }
 
   private FontStyle toFontStyle(FontOptions options) {
-    return new FontStyle(options.weight(), FontWidth.NORMAL, FontSlant.UPRIGHT);
+    FontSlant slant = switch (options.fontStyle()) {
+      case NORMAL -> FontSlant.UPRIGHT;
+      // TODO: Properly support left, right, and angled
+      case ITALIC, LEFT, RIGHT -> FontSlant.ITALIC;
+      case OBLIQUE -> FontSlant.OBLIQUE;
+      default -> throw new UnsupportedOperationException(
+        "Unrecognized font style: " + options.fontStyle());
+    };
+    
+    return new FontStyle(
+      options.weight(), FontWidth.NORMAL, slant);
   }
 
   @Override

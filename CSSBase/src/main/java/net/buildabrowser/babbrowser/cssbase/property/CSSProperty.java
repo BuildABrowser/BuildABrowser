@@ -28,6 +28,7 @@ import net.buildabrowser.babbrowser.cssbase.property.flex.FlexShrinkValue;
 import net.buildabrowser.babbrowser.cssbase.property.flex.FlexWrapValue;
 import net.buildabrowser.babbrowser.cssbase.property.font.FontNameValue;
 import net.buildabrowser.babbrowser.cssbase.property.font.FontNamedSizeValue;
+import net.buildabrowser.babbrowser.cssbase.property.font.FontStyleValue;
 import net.buildabrowser.babbrowser.cssbase.property.font.FontWeightValue;
 import net.buildabrowser.babbrowser.cssbase.property.grid.GridAutoFlowValue;
 import net.buildabrowser.babbrowser.cssbase.property.grid.GridAutoFlowValue.GridAutoFlowDirection;
@@ -89,6 +90,9 @@ public enum CSSProperty {
     WHITE_SPACE_COLLAPSE, TEXT_WRAP_MODE}), // TODO: WHITE_SPACE_TRIM
   LINE_HEIGHT(nextId(), true, LineHeightValue.NORMAL),
   TEXT_ALIGN(nextId(), true, TextAlignValue.START),
+
+  TEXT_DECORATION_LINE(nextId(), false, InvalidationLevel.PAINT, CSSValue.NONE),
+  FONT_STYLE(nextId(), true, FontStyleValue.NORMAL),
 
   FONT_FAMILY(nextId(), true, ManyResult.createCommas(List.of(FontNameValue.create("sans-serif")))),
   FONT_WEIGHT(nextId(), true, FontWeightValue.create(400)),
