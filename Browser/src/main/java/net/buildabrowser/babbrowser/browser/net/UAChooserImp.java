@@ -2,8 +2,8 @@ package net.buildabrowser.babbrowser.browser.net;
 
 import net.buildabrowser.babbrowser.browser.BrowserVersion;
 import net.buildabrowser.babbrowser.embedding.standardcommon.util.OSUtil;
-import net.buildabrowser.babbrowser.fetch.FetchRequest;
-import net.buildabrowser.babbrowser.fetch.UAChooser;
+import net.buildabrowser.babbrowser.network.NetworkRequest;
+import net.buildabrowser.babbrowser.network.UAChooser;
 import net.buildabrowser.babbrowser.renderer.RendererVersion;
 
 public class UAChooserImp implements UAChooser {
@@ -13,7 +13,7 @@ public class UAChooserImp implements UAChooser {
     + " Chrome/146.0.0.0 Safari/537.36";
 
   @Override
-  public String chooseUAString(FetchRequest request) {
+  public String chooseUAString(NetworkRequest request) {
     String browserString = BrowserVersion.asUAString();
     String rendererString = RendererVersion.asUAString();
 

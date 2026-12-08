@@ -6,6 +6,7 @@ import java.util.List;
 
 import net.buildabrowser.babbrowser.fetch.imp.MutableFetchResponseImp;
 import net.buildabrowser.babbrowser.fetch.mutable.MutableFetchResponse;
+import net.buildabrowser.babbrowser.network.HeaderList;
 
 public interface FetchResponse {
 

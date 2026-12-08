@@ -1,10 +1,10 @@
-package net.buildabrowser.babbrowser.fetch;
+package net.buildabrowser.babbrowser.network;
 
 import java.util.List;
 import java.util.function.BiConsumer;
 
 import net.buildabrowser.babbrowser.common.datastruct.IntrusiveList;
-import net.buildabrowser.babbrowser.fetch.imp.HeaderListImp;
+import net.buildabrowser.babbrowser.network.imp.HeaderListImp;
 
 public interface HeaderList {
 

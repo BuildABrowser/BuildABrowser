@@ -1,14 +1,14 @@
 package net.buildabrowser.babbrowser.embedding.standardcommon.imp;
 
 import net.buildabrowser.babbrowser.embedding.standardcommon.util.OSUtil;
-import net.buildabrowser.babbrowser.fetch.FetchRequest;
-import net.buildabrowser.babbrowser.fetch.UAChooser;
+import net.buildabrowser.babbrowser.network.NetworkRequest;
+import net.buildabrowser.babbrowser.network.UAChooser;
 import net.buildabrowser.babbrowser.renderer.RendererVersion;
 
 public class BasicUAChooserImp implements UAChooser {
 
   @Override
-  public String chooseUAString(FetchRequest request) {
+  public String chooseUAString(NetworkRequest request) {
     String rendererString = RendererVersion.asUAString();
 
     String osName = OSUtil.getOSName();

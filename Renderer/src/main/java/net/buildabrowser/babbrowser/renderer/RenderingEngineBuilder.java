@@ -6,11 +6,11 @@ import java.util.function.Supplier;
 
 import net.buildabrowser.babbrowser.a11y.core.A11YProvider;
 import net.buildabrowser.babbrowser.cookies.CookieStore;
-import net.buildabrowser.babbrowser.fetch.FetchBackend;
 import net.buildabrowser.babbrowser.fetch.FetchPolicy;
-import net.buildabrowser.babbrowser.fetch.UAChooser;
 import net.buildabrowser.babbrowser.html.ua.DownloadManager;
 import net.buildabrowser.babbrowser.html.ua.TabManager;
+import net.buildabrowser.babbrowser.network.NetworkClient;
+import net.buildabrowser.babbrowser.network.UAChooser;
 import net.buildabrowser.babbrowser.painter.core.Painter;
 import net.buildabrowser.babbrowser.renderer.RenderingEngine.ResourceResolver;
 import net.buildabrowser.babbrowser.renderer.clipboard.ClipboardProvider;
@@ -23,11 +23,11 @@ import net.buildabrowser.babbrowser.textshaping.core.TextShaperLoader;
 public interface RenderingEngineBuilder {
 
   /**
-   * Set the fetch backend, allowing the engine to make network and FS requests.
-   * @param backend The fetch backend
+   * Set the network client, allowing the engine to make network and FS requests.
+   * @param backend networkClient The network client
    * @return The builder instance (for chaining)
    */
-  RenderingEngineBuilder setFetchBackend(FetchBackend backend);
+  RenderingEngineBuilder setNetworkClient(NetworkClient networkClient);
 
   /**
    * Set the fetch policy, which allows enabling/disabling cookies and overriding fetch responses

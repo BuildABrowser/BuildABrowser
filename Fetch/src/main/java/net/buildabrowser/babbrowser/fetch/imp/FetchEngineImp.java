@@ -7,7 +7,7 @@ import java.net.URISyntaxException;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.util.List;
-import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
@@ -26,10 +26,13 @@ import net.buildabrowser.babbrowser.fetch.FetchRequest.RedirectMode;
 import net.buildabrowser.babbrowser.fetch.FetchRequest.RequestMode;
 import net.buildabrowser.babbrowser.fetch.FetchResponse;
 import net.buildabrowser.babbrowser.fetch.FetchUtil;
-import net.buildabrowser.babbrowser.fetch.HeaderList;
 import net.buildabrowser.babbrowser.fetch.imp.DataURLProcessor.DataURL;
 import net.buildabrowser.babbrowser.fetch.mutable.MutableFetchRequest;
 import net.buildabrowser.babbrowser.fetch.mutable.MutableFetchResponse;
+import net.buildabrowser.babbrowser.network.HeaderList;
+import net.buildabrowser.babbrowser.network.NetworkCallbacks;
+import net.buildabrowser.babbrowser.network.NetworkRequest;
+import net.buildabrowser.babbrowser.network.NetworkResponse;
 import net.buildabrowser.babbrowser.stream.ReadableByteStreamController;
 import net.buildabrowser.babbrowser.stream.ReadableStream;
 import net.buildabrowser.babbrowser.stream.ReadableStreamBYOBRequest;
@@ -145,7 +148,7 @@ public class FetchEngineImp implements FetchEngine {
         // TODO: Implement blob
         break;
       case "data": return fetchData(request);
-      case "file": return fetchFile(request);
+      case "file": return fetchFile(fetchParams, request);
       case "http", "https":
         return httpFetch(fetchParams, false);
       default:
@@ -165,9 +168,19 @@ public class FetchEngineImp implements FetchEngine {
       FetchImpUtil.getBytesAsABody(dataURL.body()));
   }
 
-  private FetchResponse fetchFile(FetchRequest request) {
+  private FetchResponse fetchFile(
+    FetchParams fetchParams,
+    FetchRequest request
+  ) {
     // The spec does not say how to implement file
-    return fetchConfig.backend().fetchFile(fetchConfig, request);
+        // Doing things a bit out-of-order
+    MutableFetchResponse response = FetchResponse.createMutable();
+
+    makeRequest(
+      fetchParams, request, response,
+      fetchConfig.networkClient()::submitNetworkRequest);
+
+    return response;
   }
   
   private FetchResponse httpFetch(FetchParams fetchParams, boolean makeCORSPreflight) {
@@ -278,6 +291,24 @@ public class FetchEngineImp implements FetchEngine {
     // Doing things a bit out-of-order
     MutableFetchResponse response = FetchResponse.createMutable();
 
+    makeRequest(
+      fetchParams, request, response,
+      fetchConfig.networkClient()::submitNetworkRequest);
+
+    if (includeCredentials) {
+      FetchCookieUtil.parseAndStoreResponseSetCookieHeaders(
+        fetchConfig, request, response);
+    }
+
+    return response;
+  }
+
+  private void makeRequest(
+    FetchParams fetchParams,
+    FetchRequest request,
+    MutableFetchResponse response,
+    Consumer<UUID> requestSubmitter
+  ) {
     CompletableFuture<Void> receivedResponse = new CompletableFuture<>();
 
     FutureHolder pullPromise = new FutureHolder();
@@ -286,17 +317,46 @@ public class FetchEngineImp implements FetchEngine {
     underlyingSource.start = controller -> {
       // TODO: The spec defines the stream as a pull source, but it's easier to implement as a push source for now
       // Come back to this later and correct it.
-      fetchConfig.backend().makeRequest(
-        fetchConfig, response, request,
-        bytesOpt -> {
-        // Avoid race conditions from parallel execution
-        // TODO: Is this fine to move to the fetch task queue?
-        // Since the surrounding code is running in parallel, the CompletableFuture is not a problem
-        // But I don't know if the buffer we have at this point is one that could be overwritten by HttpClient
-        // if there was no decompression processing
-        fetchParams.taskDestination().queueFetchTask(
-          () -> queueChunkToStream(receivedResponse, pullPromise, controller, bytesOpt));
-      });
+      UUID requestId = UUID.randomUUID(); // TODO: Ensure UUIDs do not collide
+      fetchConfig.networkClient().prepareRequest(
+        requestId, toNetworkRequest(request), new NetworkCallbacks() {
+
+          @Override
+          public void onInitialResponse(NetworkResponse netResponse) {
+            HeaderList headerList = response.headerList();
+            response.urlList().add(request.currentURL()); // TODO: Is this handled elsewhere, for recursive requests?
+            response.setStatus(netResponse.status());
+            netResponse.headerList().forEach(headerList::append);
+            receivedResponse.complete(null);
+          }
+
+          @Override
+          public void onResponseBodyBytesReceived(ByteBuffer bytes) {
+            // Avoid race conditions from parallel execution
+            // TODO: Is this fine to move to the fetch task queue?
+            // Since the surrounding code is running in parallel, the CompletableFuture is not a problem
+            // But I don't know if the buffer we have at this point is one that could be overwritten by HttpClient
+            // if there was no decompression processing
+            fetchParams.taskDestination().queueFetchTask(
+              () -> queueChunkToStream(receivedResponse, pullPromise, controller, bytes));
+          }
+
+          @Override
+          public void onRequestBodyBytesRequested() {
+            // TODO: Implement
+          }
+
+          @Override
+          public void onRequestFinished() {
+            fetchParams.taskDestination().queueFetchTask(
+              () -> {
+                ReadableByteStreamController bsController = (ReadableByteStreamController) controller;
+                bsController.close();
+              });
+          }
+          
+        });
+      requestSubmitter.accept(requestId);
 
       return null;
     };
@@ -310,28 +370,15 @@ public class FetchEngineImp implements FetchEngine {
 
     // TODO: Need to handle 1xx
     CommonUtil.rethrowV(() -> receivedResponse.get());
-
-    if (includeCredentials) {
-      FetchCookieUtil.parseAndStoreResponseSetCookieHeaders(
-        fetchConfig, request, response);
-    }
-
-    return response;
   }
 
   private void queueChunkToStream(
     CompletableFuture<Void> receivedResponse,
     FutureHolder pullPromise,
     ReadableStreamController controller,
-    Optional<ByteBuffer> bytesOpt
+    ByteBuffer bytes
   ) {
-    receivedResponse.complete(null);
     ReadableByteStreamController bsController = (ReadableByteStreamController) controller;
-    if (!bytesOpt.isPresent()) {
-      bsController.close();
-      return;
-    }
-    ByteBuffer bytes = bytesOpt.get();
 
     int readLen = 0;
     if (bsController.byobRequest() != null) {
@@ -387,6 +434,18 @@ public class FetchEngineImp implements FetchEngine {
         bytes -> taskDestination.queueFetchTask(() -> processBody.accept(bytes)),
         bytes -> taskDestination.queueFetchTask(() -> processBodyError.run()));
     });
+  }
+
+  private NetworkRequest toNetworkRequest(FetchRequest request) {
+    HeaderList adjustedHeaderList = request.headerList();
+    request.headerList().forEach(adjustedHeaderList::append);
+    NetworkRequest netRequest = new NetworkRequest(
+      request.method(),
+      request.currentURL(),
+      adjustedHeaderList);
+    adjustedHeaderList.append("User-Agent",
+      fetchConfig.uaChooser().chooseUAString(netRequest));
+    return netRequest;
   }
 
   private static enum OverrideFetchType {

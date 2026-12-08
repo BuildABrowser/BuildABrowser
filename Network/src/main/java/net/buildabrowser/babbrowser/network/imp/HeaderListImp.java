@@ -1,4 +1,4 @@
-package net.buildabrowser.babbrowser.fetch.imp;
+package net.buildabrowser.babbrowser.network.imp;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,7 +7,7 @@ import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 import net.buildabrowser.babbrowser.common.datastruct.IntrusiveList;
-import net.buildabrowser.babbrowser.fetch.HeaderList;
+import net.buildabrowser.babbrowser.network.HeaderList;
 
 public class HeaderListImp implements HeaderList {
   

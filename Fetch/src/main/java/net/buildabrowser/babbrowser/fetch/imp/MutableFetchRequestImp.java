@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.UUID;
 
 import net.buildabrowser.babbrowser.fetch.FetchClient;
-import net.buildabrowser.babbrowser.fetch.HeaderList;
 import net.buildabrowser.babbrowser.fetch.mutable.MutableFetchRequest;
+import net.buildabrowser.babbrowser.network.HeaderList;
 
 public class MutableFetchRequestImp implements MutableFetchRequest {
 

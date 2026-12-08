@@ -8,9 +8,10 @@ import net.buildabrowser.babbrowser.cookies.stores.InMemoryCookieStore;
 import net.buildabrowser.babbrowser.embedding.standardcommon.imp.BasicUAChooserImp;
 import net.buildabrowser.babbrowser.embedding.standardcommon.imp.NoOpDownloadManager;
 import net.buildabrowser.babbrowser.embedding.standardcommon.imp.NoOpTabManager;
-import net.buildabrowser.babbrowser.embedding.standardcommon.net.imp.FetchBackendImp;
-import net.buildabrowser.babbrowser.fetch.FetchBackend;
+import net.buildabrowser.babbrowser.embedding.standardcommon.net.imp.NetworkBackendImp;
 import net.buildabrowser.babbrowser.fetch.FetchPolicy;
+import net.buildabrowser.babbrowser.network.NetworkBackend;
+import net.buildabrowser.babbrowser.network.NetworkClient;
 import net.buildabrowser.babbrowser.network.encoding.ContentEncodingRegistry;
 import net.buildabrowser.babbrowser.renderer.RenderingEngineBuilder;
 import net.buildabrowser.babbrowser.renderer.content.input.VirtualKeyboard;
@@ -25,10 +26,10 @@ public final class StandardCommonEmbedding {
   ) {
     ContentEncodingRegistry registry = ContentEncodingRegistry.createDefault();
     ExecutorService httpExecutorService = Executors.newWorkStealingPool(16);
-    FetchBackend fetchBackend = new FetchBackendImp(registry, httpExecutorService);
+    NetworkBackend networkBackend = new NetworkBackendImp(registry, httpExecutorService);
     DocumentLoaderRegistry loaderRegistry = DocumentLoaderRegistry.createDefault();
     builder
-      .setFetchBackend(fetchBackend)
+      .setNetworkClient(NetworkClient.createBasic(networkBackend))
       .setFetchPolicy(new FetchPolicy() {})
       .setCookieStore(new InMemoryCookieStore(_1 -> false))
       .setA11YProvider(new NoOpA11YProvider())

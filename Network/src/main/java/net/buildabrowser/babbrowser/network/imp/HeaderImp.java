@@ -1,6 +1,6 @@
-package net.buildabrowser.babbrowser.fetch.imp;
+package net.buildabrowser.babbrowser.network.imp;
 
-import net.buildabrowser.babbrowser.fetch.HeaderList.Header;
+import net.buildabrowser.babbrowser.network.HeaderList.Header;
 
 public class HeaderImp implements Header {
 

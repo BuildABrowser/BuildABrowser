@@ -2,30 +2,26 @@ package net.buildabrowser.babbrowser.embedding.standardcommon.net.imp;
 
 import static net.buildabrowser.babbrowser.common.util.CompatUtil.removeLast;
 
-import java.nio.ByteBuffer;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Optional;
-import java.util.function.Consumer;
 
-import net.buildabrowser.babbrowser.fetch.FetchRequest;
-import net.buildabrowser.babbrowser.fetch.mutable.MutableFetchResponse;
+import net.buildabrowser.babbrowser.network.NetworkCallbacks;
+import net.buildabrowser.babbrowser.network.NetworkRequest;
 
-public class FetchHostPool {
+public class NetworkHostPool {
 
   private final List<QueuedRequest> requests = new LinkedList<>();
   private final int maxRequests;
 
   private int currentRequests;
 
-  public FetchHostPool(int maxRequests) {
+  public NetworkHostPool(int maxRequests) {
     this.maxRequests = maxRequests;
   }
 
   public static record QueuedRequest(
-    MutableFetchResponse response,
-    FetchRequest request,
-    Consumer<Optional<ByteBuffer>> byteConsumer
+    NetworkRequest request,
+    NetworkCallbacks callbacks
   ) {}
 
   public QueuedRequest unqueueRequest() {

@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import net.buildabrowser.babbrowser.fetch.imp.MutableFetchRequestImp;
 import net.buildabrowser.babbrowser.fetch.mutable.MutableFetchRequest;
+import net.buildabrowser.babbrowser.network.HeaderList;
 
 public interface FetchRequest {
 

@@ -9,8 +9,8 @@ import java.util.List;
 
 import net.buildabrowser.babbrowser.fetch.FetchBody;
 import net.buildabrowser.babbrowser.fetch.FetchUtil;
-import net.buildabrowser.babbrowser.fetch.HeaderList;
 import net.buildabrowser.babbrowser.fetch.mutable.MutableFetchResponse;
+import net.buildabrowser.babbrowser.network.HeaderList;
 import net.buildabrowser.babbrowser.network.URLUtil;
 
 public class MutableFetchResponseImp implements MutableFetchResponse {

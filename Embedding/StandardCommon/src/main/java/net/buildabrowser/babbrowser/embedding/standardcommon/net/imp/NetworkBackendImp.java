@@ -15,41 +15,35 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ExecutorService;
-import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.buildabrowser.babbrowser.common.util.CommonUtil;
-import net.buildabrowser.babbrowser.embedding.standardcommon.net.imp.FetchHostPool.QueuedRequest;
-import net.buildabrowser.babbrowser.fetch.FetchBackend;
-import net.buildabrowser.babbrowser.fetch.FetchBody;
-import net.buildabrowser.babbrowser.fetch.FetchConfig;
-import net.buildabrowser.babbrowser.fetch.FetchRequest;
-import net.buildabrowser.babbrowser.fetch.FetchResponse;
-import net.buildabrowser.babbrowser.fetch.HeaderList;
-import net.buildabrowser.babbrowser.fetch.imp.FetchImpUtil;
-import net.buildabrowser.babbrowser.fetch.mutable.MutableFetchResponse;
+import net.buildabrowser.babbrowser.embedding.standardcommon.net.imp.NetworkHostPool.QueuedRequest;
 import net.buildabrowser.babbrowser.network.ExtensionUtil;
+import net.buildabrowser.babbrowser.network.HeaderList;
+import net.buildabrowser.babbrowser.network.NetworkBackend;
+import net.buildabrowser.babbrowser.network.NetworkCallbacks;
+import net.buildabrowser.babbrowser.network.NetworkRequest;
+import net.buildabrowser.babbrowser.network.NetworkResponse;
 import net.buildabrowser.babbrowser.network.URLUtil;
 import net.buildabrowser.babbrowser.network.encoding.ContentDecoder;
 import net.buildabrowser.babbrowser.network.encoding.ContentEncodingRegistry;
-import net.buildabrowser.babbrowser.stream.ReadableStreamDefaultReader;
 
-public class FetchBackendImp implements FetchBackend {
+public class NetworkBackendImp implements NetworkBackend {
 
   // TODO: Need to determine 
   private static final int MAX_CONNECTIONS = 10;
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(FetchBackendImp.class);
+  private static final Logger LOGGER = LoggerFactory.getLogger(NetworkBackendImp.class);
 
   private final HttpClient httpClient;
   private final ContentEncodingRegistry encodingRegistry;
-  private final Map<String, FetchHostPool> requestQueue = new HashMap<>();
+  private final Map<String, NetworkHostPool> requestQueue = new HashMap<>();
 
-  public FetchBackendImp(
+  public NetworkBackendImp(
     ContentEncodingRegistry encodingRegistry,
     ExecutorService executorService
   ) {
@@ -59,38 +53,32 @@ public class FetchBackendImp implements FetchBackend {
       .build();
   }
 
-  @Override
   public void makeRequest(
-    FetchConfig fetchConfig,
-    MutableFetchResponse response,
-    FetchRequest request,
-    Consumer<Optional<ByteBuffer>> byteConsumer
+    NetworkRequest request,
+    NetworkCallbacks networkCallbacks
   ) {
-    String host = request.currentURL().getHost();
+    String host = request.url().getHost();
     boolean hasStream = false;
     synchronized (requestQueue) {
-      FetchHostPool pool = requestQueue
-        .computeIfAbsent(host, _1 -> new FetchHostPool(MAX_CONNECTIONS));
+      NetworkHostPool pool = requestQueue
+        .computeIfAbsent(host, _1 -> new NetworkHostPool(MAX_CONNECTIONS));
       hasStream = pool.acquireStream();
       if (!hasStream) {
-        pool.queueRequest(new QueuedRequest(
-          response, request, byteConsumer));
+        pool.queueRequest(new QueuedRequest(request, networkCallbacks));
       }
     }
 
     if (hasStream) {
-      makeRequestNow(fetchConfig, response, request, byteConsumer);
+      makeRequestNow(request, networkCallbacks);
     }
   }
 
   private void makeRequestNow(
-    FetchConfig fetchConfig,
-    MutableFetchResponse response,
-    FetchRequest request,
-    Consumer<Optional<ByteBuffer>> byteConsumer
+    NetworkRequest request,
+    NetworkCallbacks networkCallbacks
   ) {
     // TODO: Correct way to set origin
-    URI url = request.currentURL();
+    URI url = request.url();
     String origin = url.getScheme() + "://" + url.getHost();
     if (!(
       (url.getScheme().equals("https") && url.getPort() == 443)
@@ -103,7 +91,6 @@ public class FetchBackendImp implements FetchBackend {
     BodyPublisher bodyPublisher = createBodyPublisher(request);
     HttpRequest.Builder httpRequestBuilder = HttpRequest.newBuilder(url)
       .method(request.method(), bodyPublisher)
-      .setHeader("User-Agent", fetchConfig.uaChooser().chooseUAString(request))
       .setHeader("Accept", "text/html, text/css, image/png, image/jpeg, */*")
       .setHeader("Accept-Encoding", String.join(", ", encodingRegistry.acceptedEncodings()))
       .setHeader("Sec-CH-UA", "\"BuildABrowser Test Program\";v=\"0\"")
@@ -120,13 +107,16 @@ public class FetchBackendImp implements FetchBackend {
     HttpRequest httpRequest = httpRequestBuilder.build();
     httpClient.sendAsync(httpRequest, responseInfo -> {
       // Wrapper allows for receiving responseInfo before the BodyHandler is done
-      response.urlList().add(request.currentURL()); // TODO: Is this handled elsewhere, for recursive requests?
-      response.setStatus(responseInfo.statusCode());
+      NetworkResponse response = NetworkResponse.create(
+        request.url(),
+        responseInfo.statusCode(),
+        HeaderList.create());
       appendResponseHeaders(response, responseInfo);
+      networkCallbacks.onInitialResponse(response);
 
       List<String> codings = response.headerList().extractHeaderListValues("Content-Encoding");
       ContentDecoder decoder = CommonUtil.rethrow(() -> encodingRegistry.createChainDecoder(codings,
-        buffer -> byteConsumer.accept(Optional.of(buffer))));
+        buffer -> networkCallbacks.onResponseBodyBytesReceived(buffer)));
       // TODO: Other parts of Fetch, maybe move this to the Fetch module
       
       return BodyHandlers.ofByteArrayConsumer(bytesOpt -> CommonUtil.rethrowV(() -> {
@@ -135,28 +125,30 @@ public class FetchBackendImp implements FetchBackend {
         } else {
           decoder.done();
           decoder.close();
-          finishRequest(fetchConfig, request);
-          byteConsumer.accept(Optional.empty());
+          finishRequest(request);
+          networkCallbacks.onRequestFinished();
         }
       })).apply(responseInfo);
     }).exceptionally(e -> {
       LOGGER.error("An issue occured while handling a network packet!", e);
-      finishRequest(fetchConfig, request);
+      finishRequest(request);
       return null;
     });
     // TODO: Proper exception handling
   }
 
   @Override
-  public FetchResponse fetchFile(
-    FetchConfig fetchConfig,
-    FetchRequest request
+  public void fetchFile(
+    NetworkRequest request,
+    NetworkCallbacks networkCallbacks
   ) {
     // TODO: Improve security
     
     File file = CommonUtil.tryOrNull(() -> new File(URLUtil.stripFragment(request.url())));
     if (file == null || !file.exists() || file.isDirectory()) {
-      return FetchResponse.createNetworkError();
+      networkCallbacks.onInitialResponse(NetworkResponse.createNetworkError());
+      networkCallbacks.onRequestFinished();
+      return;
     }
     
     try {
@@ -165,16 +157,20 @@ public class FetchBackendImp implements FetchBackend {
       if (mimeType == null) {
         mimeType = "application/octet-stream";
       }
-      return FetchResponse.create(
-        "OK",
-        HeaderList.create("Content-Type", mimeType),
-        FetchImpUtil.getBytesAsABody(bytes));
+      
+      NetworkResponse networkResponse = NetworkResponse.create(
+        request.url(), 200, HeaderList.create("Content-Type", mimeType));
+      networkCallbacks.onInitialResponse(networkResponse);
+      networkCallbacks.onResponseBodyBytesReceived(ByteBuffer.wrap(bytes));
+      networkCallbacks.onRequestFinished();
     } catch (IOException e) {
-      return FetchResponse.createNetworkError();
+      networkCallbacks.onInitialResponse(NetworkResponse.createNetworkError());
+      networkCallbacks.onRequestFinished();
+      return;
     }
   }
 
-  private void appendResponseHeaders(MutableFetchResponse response, ResponseInfo responseInfo) {
+  private void appendResponseHeaders(NetworkResponse response, ResponseInfo responseInfo) {
     HeaderList headerList = response.headerList();
     for (Map.Entry<String, List<String>> headerEntry: responseInfo.headers().map().entrySet()) {
       for (String value: headerEntry.getValue()) {
@@ -183,21 +179,23 @@ public class FetchBackendImp implements FetchBackend {
     }
   }
 
-  private BodyPublisher createBodyPublisher(FetchRequest request) {
-    if (request.body() == null) {
+  private BodyPublisher createBodyPublisher(NetworkRequest request) {
+    return BodyPublishers.noBody();
+    // TODO: Fix sending request body
+    /*if (request.body() == null) {
       return BodyPublishers.noBody();
     }
 
     FetchBody body = (FetchBody) request.body();
     ReadableStreamDefaultReader reader = (ReadableStreamDefaultReader)
       body.stream().getReader(null);
-    return new StreamReaderBodyPublisher(body, reader);
+    return new StreamReaderBodyPublisher(body, reader);*/
   }
 
-  private void finishRequest(FetchConfig fetchConfig, FetchRequest request) {
-    String host = request.currentURL().getHost();
+  private void finishRequest(NetworkRequest request) {
+    String host = request.url().getHost();
     synchronized (requestQueue) {
-      FetchHostPool pool = requestQueue.get(host);
+      NetworkHostPool pool = requestQueue.get(host);
       QueuedRequest queued = pool.unqueueRequest();
       if (queued == null) {
         pool.releaseStream();
@@ -207,10 +205,8 @@ public class FetchBackendImp implements FetchBackend {
       }
       if (queued != null) {
         makeRequestNow(
-          fetchConfig,
-          queued.response(),
           queued.request(),
-          queued.byteConsumer());
+          queued.callbacks());
       }
     }
   }

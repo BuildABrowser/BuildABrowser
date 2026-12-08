@@ -6,13 +6,13 @@ import java.util.function.Supplier;
 
 import net.buildabrowser.babbrowser.a11y.core.A11YProvider;
 import net.buildabrowser.babbrowser.cookies.CookieStore;
-import net.buildabrowser.babbrowser.fetch.FetchBackend;
 import net.buildabrowser.babbrowser.fetch.FetchConfig;
 import net.buildabrowser.babbrowser.fetch.FetchPolicy;
-import net.buildabrowser.babbrowser.fetch.UAChooser;
 import net.buildabrowser.babbrowser.html.ua.DownloadManager;
 import net.buildabrowser.babbrowser.html.ua.TabManager;
 import net.buildabrowser.babbrowser.html.ua.UAUIFeatures;
+import net.buildabrowser.babbrowser.network.NetworkClient;
+import net.buildabrowser.babbrowser.network.UAChooser;
 import net.buildabrowser.babbrowser.painter.core.Painter;
 import net.buildabrowser.babbrowser.renderer.RenderingEngine;
 import net.buildabrowser.babbrowser.renderer.RenderingEngine.ResourceResolver;
@@ -25,7 +25,7 @@ import net.buildabrowser.babbrowser.textshaping.core.TextShaperLoader;
 
 public class RenderingEngineBuilderImp implements RenderingEngineBuilder {
 
-  private FetchBackend fetchBackend;
+  private NetworkClient networkClient;
   private FetchPolicy fetchPolicy;
   private CookieStore cookieStore;
   private A11YProvider a11yProvider;
@@ -41,8 +41,8 @@ public class RenderingEngineBuilderImp implements RenderingEngineBuilder {
   private DownloadManager downloadManager;
 
   @Override
-  public RenderingEngineBuilder setFetchBackend(FetchBackend backend) {
-    this.fetchBackend = backend;
+  public RenderingEngineBuilder setNetworkClient(NetworkClient networkClient) {
+    this.networkClient = networkClient;
     return this;
   }
 
@@ -126,7 +126,7 @@ public class RenderingEngineBuilderImp implements RenderingEngineBuilder {
 
   @Override
   public RenderingEngine build() {
-    checkNotNull(fetchBackend, "fetchBackend");
+    checkNotNull(networkClient, "networkClient");
     checkNotNull(fetchPolicy, "fetchPolicy");
     checkNotNull(cookieStore, "cookieStore");
     checkNotNull(a11yProvider, "a11yProvider");
@@ -141,7 +141,7 @@ public class RenderingEngineBuilderImp implements RenderingEngineBuilder {
     checkNotNull(downloadManager, "downloadManager");
 
     FetchConfig fetchConfig = new FetchConfig(
-      fetchBackend, fetchPolicy, cookieStore, uaChooser);
+      networkClient, fetchPolicy, cookieStore, uaChooser);
     return RenderingEngine.create(
       fetchConfig,
       threadGroupSupplier,
