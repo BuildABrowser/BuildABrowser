@@ -20,6 +20,8 @@ public interface PaintCanvas {
 
   void drawBox(float x, float y, float w, float h);
 
+  void drawLine(float x, float y, float run, float drop);
+
   void drawCircle(float x, float y, float r);
 
   void drawText(float x, float y, TextRun text);

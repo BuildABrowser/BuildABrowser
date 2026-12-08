@@ -47,6 +47,18 @@ b {
   font-weight: bold;
 }
 
+s {
+  text-decoration-line: line-through;
+}
+
+:link {
+  text-decoration-line: underline;
+}
+
+i {
+  font-style: italic;
+}
+
 p {
   margin-top: 1em;
   margin-bottom: 1em;

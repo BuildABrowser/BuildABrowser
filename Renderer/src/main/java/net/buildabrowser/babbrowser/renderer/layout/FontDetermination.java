@@ -11,12 +11,14 @@ import net.buildabrowser.babbrowser.cssbase.property.PropertyValueParserUtil.Man
 import net.buildabrowser.babbrowser.cssbase.property.font.FontFamilyValue;
 import net.buildabrowser.babbrowser.cssbase.property.font.FontNameValue;
 import net.buildabrowser.babbrowser.cssbase.property.font.FontNamedSizeValue;
+import net.buildabrowser.babbrowser.cssbase.property.font.FontStyleValue;
 import net.buildabrowser.babbrowser.cssbase.property.font.FontWeightValue;
 import net.buildabrowser.babbrowser.cssbase.property.font.FontWeightValue.RelativeFontWeightValue;
 import net.buildabrowser.babbrowser.renderer.content.common.SizingUtil;
 import net.buildabrowser.babbrowser.textshaping.core.FontFamily;
 import net.buildabrowser.babbrowser.textshaping.core.FontOptions;
 import net.buildabrowser.babbrowser.textshaping.core.LoadedFont;
+import net.buildabrowser.babbrowser.textshaping.core.FontOptions.FontStyle;
 
 public final class FontDetermination {
   
@@ -37,22 +39,29 @@ public final class FontDetermination {
       fontWeight = determineNewFontWeight(fontWeight, properties);
     }
 
+    FontStyle fontStyle = parentDetermination.fontStyle();
+    if (!properties.wasInherited(CSSProperty.FONT_STYLE)) {
+      fontStyle = determineNewFontStyle(properties);
+    }
+
     ManyResult fontFamily = (ManyResult) properties.get(CSSProperty.FONT_FAMILY);
 
     boolean wasChanged =
       fontSize != parentDetermination.fontSize()
       || fontWeight != parentDetermination.fontWeight()
-      || !fontFamily.equals(parentDetermination.fontFamily());
+      || !fontFamily.equals(parentDetermination.fontFamily())
+      || !fontStyle.equals(parentDetermination.fontStyle());
 
     LoadedFont font = parentDetermination.font();
     if (wasChanged) {
       List<FontFamily> fontFamilies = collectFamilies(fontFamily);
-      FontOptions options = new FontOptions(fontFamilies, fontSize, fontWeight);
+      FontOptions options = new FontOptions(fontFamilies, fontSize, fontWeight, fontStyle);
       font = CommonUtil.rethrow(() ->
         parentContext.global().fontCache().load(options));
     }
 
-    return new FontDeterminationContext(font, fontSize, fontWeight, fontFamily);
+    return new FontDeterminationContext(
+      font, fontSize, fontWeight, fontStyle, fontFamily);
   }
 
   private static float determineNewFontSize(
@@ -89,6 +98,19 @@ public final class FontDetermination {
 
     assert fontWeightValue instanceof FontWeightValue;
     return ((FontWeightValue) fontWeightValue).weight();
+  }
+
+  private static FontStyle determineNewFontStyle(PropertyContainer properties) {
+    FontStyleValue fontStyleValue = (FontStyleValue) properties.get(CSSProperty.FONT_STYLE);
+    return switch(fontStyleValue) {
+      case NORMAL -> FontStyle.NORMAL;
+      case ITALIC -> FontStyle.ITALIC;
+      case LEFT -> FontStyle.LEFT;
+      case RIGHT -> FontStyle.RIGHT;
+      case OBLIQUE -> FontStyle.OBLIQUE;
+      default -> throw new UnsupportedOperationException(
+        "Unrecognized font style value: " + fontStyleValue);
+    };
   }
 
   private static int bolder(int boldness) {
@@ -140,6 +162,7 @@ public final class FontDetermination {
     LoadedFont font,
     float fontSize,
     int fontWeight,
+    FontStyle fontStyle,
     ManyResult fontFamily
   ) {}
 

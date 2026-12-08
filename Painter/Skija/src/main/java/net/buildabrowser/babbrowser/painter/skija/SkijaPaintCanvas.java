@@ -106,6 +106,14 @@ public class SkijaPaintCanvas implements PaintCanvas {
   }
 
   @Override
+  public void drawLine(float x, float y, float run, float drop) {
+    boolean oldAA = rawPaint.isAntiAlias();
+    rawPaint.setAntiAlias(false);
+    canvas.drawLine(x, y, x + run, y + drop, rawPaint);
+    rawPaint.setAntiAlias(oldAA);
+  }
+
+  @Override
   public void drawCircle(float x, float y, float r) {
     canvas.drawCircle(x + r, y + r, r, rawPaint);
   }
